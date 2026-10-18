@@ -95,3 +95,25 @@
 - 홈페이지 포트폴리오 콘텐츠(자기소개, 프로젝트 카드 등) 비어있음.
 - `/admin` 페이지 실제 관리 기능 논의 필요.
 - 모바일 폭에서 사이드바 Sheet 드로어 열기/닫기 재확인 (이전 세션부터 이월).
+
+---
+
+## 2026-10-18 - `(pending)` feat: /admin 하위에 miniapps/memo 라우트 뼈대 추가
+
+### 한 일
+- `/admin`을 대시보드로 보고 그 하위에 미니앱 라우트를 nesting하는 구조로 결정 (처음엔 `/miniapps`를 최상위 라우트로 만들었다가, 사용자 피드백으로 `/admin` 하위로 이동).
+- 인증/권한 가드를 `src/app/admin/page.tsx`에서 `src/app/admin/layout.tsx`로 옮김 — 비로그인은 `/login` redirect, admin이 아니면 `notFound()`. 이제 `/admin/*` 전체가 이 레이아웃 하나로 보호됨.
+- `src/app/admin/miniapps/page.tsx`: 미니앱 목록 페이지(현재는 메모 링크 버튼 하나뿐인 뼈대).
+- `src/app/admin/miniapps/memo/page.tsx`: 메모 앱 자리만 잡아둔 placeholder ("준비 중"). 실제 기획은 다음에 전달 예정.
+- `/admin` 페이지에 "미니앱"으로 이동하는 버튼 추가.
+- 검증: `tsc --noEmit` 통과. 브라우저로 직접 확인은 안 함.
+
+### 기획 변경
+- `docs/PLANNING.md`에는 아직 반영 안 함 — miniapps(메모 등)는 PLANNING.md의 사이트맵(blog/notes/guestbook)과 별개로 `/admin` 하위, 로그인한 본인만 쓰는 개인용 도구 모음으로 추가되는 영역. 구체적인 메모 앱 기획은 아직 안 받음.
+
+### 다음에 할 일
+- 메모 앱 구체 기획 받으면 `src/app/admin/miniapps/memo/page.tsx` 채우기.
+- 다음 커밋 시 이 항목의 커밋 해시(`(pending)`) 채워 넣기.
+- `docs/PLANNING.md` 기준 Blog(`/blog`)·Notes(`/notes`)·Guestbook(`/guestbook`) 라우트 미착수.
+- 홈페이지 포트폴리오 콘텐츠(자기소개, 프로젝트 카드 등) 비어있음.
+- 모바일 폭에서 사이드바 Sheet 드로어 열기/닫기 재확인 (이전 세션부터 이월).
