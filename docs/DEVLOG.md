@@ -98,7 +98,7 @@
 
 ---
 
-## 2026-10-18 - `(pending)` feat: /admin 하위에 miniapps/memo 라우트 뼈대 추가
+## 2026-10-18 - `d6e0c47` feat: /admin 하위에 miniapps/memo 라우트 뼈대 추가
 
 ### 한 일
 - `/admin`을 대시보드로 보고 그 하위에 미니앱 라우트를 nesting하는 구조로 결정 (처음엔 `/miniapps`를 최상위 라우트로 만들었다가, 사용자 피드백으로 `/admin` 하위로 이동).
@@ -113,14 +113,13 @@
 
 ### 다음에 할 일
 - 메모 앱 구체 기획 받으면 `src/app/admin/miniapps/memo/page.tsx` 채우기.
-- 다음 커밋 시 이 항목의 커밋 해시(`(pending)`) 채워 넣기.
 - `docs/PLANNING.md` 기준 Blog(`/blog`)·Notes(`/notes`)·Guestbook(`/guestbook`) 라우트 미착수.
 - 홈페이지 포트폴리오 콘텐츠(자기소개, 프로젝트 카드 등) 비어있음.
 - 모바일 폭에서 사이드바 Sheet 드로어 열기/닫기 재확인 (이전 세션부터 이월).
 
 ---
 
-## 2026-10-18 - `(pending)` docs: 메모 앱 기획 문서 작성 + 기획문서 네이밍 컨벤션 + 디자인 규칙 문서 신설
+## 2026-10-18 - `f79d390` docs: 메모 앱 기획 문서 작성 + 기획문서 네이밍 컨벤션 + 디자인 규칙 문서 신설
 
 ### 한 일
 - `docs/PLANNING_MEMO.md` 작성 (메모 앱 상세 기획, `/admin/miniapps/memo`용). 제목 없이 본문+태그+메타데이터만 있는 메모, 카드 리스트(생성일 내림차순 기본), 모달 편집 다이얼로그(ESC/바깥 클릭 불가, 저장/되돌리기로만 닫힘, 동시 편집 불가), 소프트 삭제 + 휴지통(복원/영구삭제), 영구삭제는 확인 다이얼로그 대신 5초 되돌리기 타이머, 본문 유효성(trim 후 1글자 이상 필요) 등을 확정. `userId` 컬럼은 불필요(본인 1인 전용)로 확정. 새 `memos` 테이블(`content`/`tags`/`createdAt`/`updatedAt`/`deletedAt`) 스키마는 문서에만 설계, 아직 `src/db/schema.ts`에는 반영 안 함.
@@ -135,7 +134,27 @@
 - `docs/PLANNING_MEMO.md` 기준으로 실제 구현 시작: `memos` 테이블 `src/db/schema.ts`에 추가, `src/lib/actions/memo.ts` 서버 액션(생성/수정/소프트삭제/복원/영구삭제), 리스트/다이얼로그/휴지통 화면 구현.
 - 구현하면서 30일 자동삭제 실행 방식 + 휴지통 라우팅 방식을 정하고 `docs/PLANNING_MEMO.md` 6장에 기록.
 - 태그 입력 UI(자동완성/재사용)는 Phase 2 — MVP 범위 아님, 착수 안 함.
-- 다음 커밋 시 이 항목의 커밋 해시(`(pending)`) 채워 넣기.
+- `docs/PLANNING.md` 기준 Blog(`/blog`)·Notes(`/notes`)·Guestbook(`/guestbook`) 라우트 미착수.
+- 홈페이지 포트폴리오 콘텐츠(자기소개, 프로젝트 카드 등) 비어있음.
+- 모바일 폭에서 사이드바 Sheet 드로어 열기/닫기 재확인 (이전 세션부터 이월).
+
+---
+
+## 2026-10-18 - `(pending)` feat: memos 테이블 스키마 추가
+
+### 한 일
+- `docs/PLANNING_MEMO.md` 2장에서 확정한 설계대로 `src/db/schema.ts`에 `memos` 테이블 추가: `id`(text PK, `crypto.randomUUID()`), `content`(text, not null), `tags`(text[], not null, default `[]`), `createdAt`/`updatedAt`(timestamp with tz, not null, default now), `deletedAt`(timestamp with tz, nullable — 휴지통 판별용, `null`이면 정상 메모).
+- 실제 Neon DB에는 아직 반영 안 함 — `npm run db:push`는 사용자가 직접 실행하기로 함(코드만 작성/커밋, DB push는 별도).
+
+### 기획 변경
+- 없음.
+
+### 다음에 할 일
+- `npm run db:push`로 실제 Neon DB에 `memos` 테이블 생성.
+- `src/lib/actions/memo.ts` 서버 액션(생성/수정/소프트삭제/복원/영구삭제) 작성.
+- 리스트/편집 다이얼로그/휴지통 화면 구현 (`docs/PLANNING_MEMO.md` 3장 기준).
+- 구현하면서 30일 자동삭제 실행 방식 + 휴지통 라우팅 방식을 정하고 `docs/PLANNING_MEMO.md` 6장에 기록.
+- 태그 입력 UI(자동완성/재사용)는 Phase 2 — MVP 범위 아님, 착수 안 함.
 - `docs/PLANNING.md` 기준 Blog(`/blog`)·Notes(`/notes`)·Guestbook(`/guestbook`) 라우트 미착수.
 - 홈페이지 포트폴리오 콘텐츠(자기소개, 프로젝트 카드 등) 비어있음.
 - 모바일 폭에서 사이드바 Sheet 드로어 열기/닫기 재확인 (이전 세션부터 이월).
