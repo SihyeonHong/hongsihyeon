@@ -18,6 +18,11 @@ At the end of any session that changed code, plans, or scope, **append** a new e
 
 When the user says "로그에 업데이트" (or similar, without naming a file), that means **update `docs/DEVLOG.md`** — append the entry as above, not any other log/file.
 
+## Planning docs naming
+
+- `docs/PLANNING.md` is the overall site plan. Any additional, narrower planning doc for a specific feature/sub-app (e.g. the memo mini-app) must be named `docs/PLANNING_<TOPIC>.md` (e.g. `docs/PLANNING_MEMO.md`) — the prefix keeps them grouped together when sorted alphabetically. Don't invent other naming schemes for planning docs.
+- `docs/DESIGN.md` accumulates UI/design conventions **observed after the fact** in already-built screens — not upfront design rules. Only add an entry once the same pattern has actually been reused consistently across independently-built pieces; skip anything one-off or inconsistent. Check it before building new UI, and add to it when a new reusable pattern emerges.
+
 ## Import conventions
 
 - Always import project code with the `@/*` absolute alias (maps to `./src/*` in `tsconfig.json`), never relative paths (`../../lib/foo`) — regardless of how close the files are to each other.
