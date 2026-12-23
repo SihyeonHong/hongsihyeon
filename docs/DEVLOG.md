@@ -161,7 +161,7 @@
 
 ---
 
-## 2026-12-23 - `(pending)` feat: 메모 서버 액션 추가
+## 2026-12-23 - `262a892` feat: 메모 서버 액션 추가
 
 ### 한 일
 - `src/lib/actions/memo.ts` 작성: `createMemo`/`updateMemo`/`moveMemoToTrash`/`restoreMemo`/`deleteMemoPermanently`. 본문은 trim 후 1글자 이상이어야 하고 저장은 원문 그대로. 휴지통에 있는 메모는 수정 불가, 영구삭제는 휴지통에 있는 메모만 가능.
@@ -174,6 +174,28 @@
 ### 다음에 할 일
 - `npm run db:push`로 실제 Neon DB에 `memos` 테이블 생성 (사용자가 직접 실행하기로 함, 실행 여부 미확인).
 - 리스트/편집 다이얼로그/휴지통 화면 구현 (`docs/PLANNING_MEMO.md` 3장 기준). 영구삭제 5초 되돌리기 타이머는 클라이언트에서 처리.
+- 구현하면서 30일 자동삭제 실행 방식 + 휴지통 라우팅 방식을 정하고 `docs/PLANNING_MEMO.md` 6장에 기록.
+- 태그 입력 UI(자동완성/재사용)는 Phase 2 — MVP 범위 아님, 착수 안 함.
+- `docs/PLANNING.md` 기준 Blog(`/blog`)·Notes(`/notes`)·Guestbook(`/guestbook`) 라우트 미착수.
+- 홈페이지 포트폴리오 콘텐츠(자기소개, 프로젝트 카드 등) 비어있음.
+- 모바일 폭에서 사이드바 Sheet 드로어 열기/닫기 재확인 (이전 세션부터 이월).
+
+---
+
+## 2026-12-23 - `(pending)` feat: 메모 리스트 읽기 전용 화면 추가
+
+### 한 일
+- `/admin/miniapps/memo`의 "준비 중" placeholder를 실제 리스트로 교체: `src/components/memo/memo-list.tsx`(휴지통 제외, 생성일 내림차순 조회 + 빈 상태 문구), `src/components/memo/memo-card.tsx`(본문/태그/생성일/수정일, 시간대는 Asia/Seoul 고정).
+- 레이아웃 가드는 클라이언트 이동 시 다시 실행되지 않을 수 있어 `MemoList`에서도 조회 직전에 admin 권한을 확인함.
+- Neon DB에 `memos` 테이블이 이미 있고 컬럼이 설계와 일치하는 것을 확인함 (`db:push` 추가 실행 불필요).
+- 검증: `tsc --noEmit`, `eslint`, `next build` 통과. 테스트 메모 1건을 DB에 넣고 사용자가 브라우저에서 카드 표시를 확인함 (테스트 메모는 DB에 남아 있음).
+
+### 기획 변경
+- 없음.
+
+### 다음에 할 일
+- 새 메모/수정 편집 다이얼로그 구현 (`docs/PLANNING_MEMO.md` 3.2~3.4).
+- 카드의 휴지통 이동 버튼, 휴지통 화면 구현 (3.1, 3.5). 영구삭제 5초 되돌리기 타이머는 클라이언트에서 처리.
 - 구현하면서 30일 자동삭제 실행 방식 + 휴지통 라우팅 방식을 정하고 `docs/PLANNING_MEMO.md` 6장에 기록.
 - 태그 입력 UI(자동완성/재사용)는 Phase 2 — MVP 범위 아님, 착수 안 함.
 - `docs/PLANNING.md` 기준 Blog(`/blog`)·Notes(`/notes`)·Guestbook(`/guestbook`) 라우트 미착수.
