@@ -140,7 +140,7 @@
 
 ---
 
-## 2026-10-18 - `(pending)` feat: memos 테이블 스키마 추가
+## 2026-10-18 - `6f65be6` feat: memos 테이블 스키마 추가
 
 ### 한 일
 - `docs/PLANNING_MEMO.md` 2장에서 확정한 설계대로 `src/db/schema.ts`에 `memos` 테이블 추가: `id`(text PK, `crypto.randomUUID()`), `content`(text, not null), `tags`(text[], not null, default `[]`), `createdAt`/`updatedAt`(timestamp with tz, not null, default now), `deletedAt`(timestamp with tz, nullable — 휴지통 판별용, `null`이면 정상 메모).
@@ -153,6 +153,27 @@
 - `npm run db:push`로 실제 Neon DB에 `memos` 테이블 생성.
 - `src/lib/actions/memo.ts` 서버 액션(생성/수정/소프트삭제/복원/영구삭제) 작성.
 - 리스트/편집 다이얼로그/휴지통 화면 구현 (`docs/PLANNING_MEMO.md` 3장 기준).
+- 구현하면서 30일 자동삭제 실행 방식 + 휴지통 라우팅 방식을 정하고 `docs/PLANNING_MEMO.md` 6장에 기록.
+- 태그 입력 UI(자동완성/재사용)는 Phase 2 — MVP 범위 아님, 착수 안 함.
+- `docs/PLANNING.md` 기준 Blog(`/blog`)·Notes(`/notes`)·Guestbook(`/guestbook`) 라우트 미착수.
+- 홈페이지 포트폴리오 콘텐츠(자기소개, 프로젝트 카드 등) 비어있음.
+- 모바일 폭에서 사이드바 Sheet 드로어 열기/닫기 재확인 (이전 세션부터 이월).
+
+---
+
+## 2026-12-23 - `(pending)` feat: 메모 서버 액션 추가
+
+### 한 일
+- `src/lib/actions/memo.ts` 작성: `createMemo`/`updateMemo`/`moveMemoToTrash`/`restoreMemo`/`deleteMemoPermanently`. 본문은 trim 후 1글자 이상이어야 하고 저장은 원문 그대로. 휴지통에 있는 메모는 수정 불가, 영구삭제는 휴지통에 있는 메모만 가능.
+- 서버 액션은 `/admin` 레이아웃 가드와 무관하게 직접 호출될 수 있으므로 액션마다 admin 권한을 다시 확인하도록 함 (`docs/PLANNING_MEMO.md` 4장의 권한 항목에 대한 결정).
+- 검증: `tsc --noEmit`, `eslint` 통과. 호출하는 화면이 아직 없어 실제 DB 동작은 확인 안 함.
+
+### 기획 변경
+- 없음.
+
+### 다음에 할 일
+- `npm run db:push`로 실제 Neon DB에 `memos` 테이블 생성 (사용자가 직접 실행하기로 함, 실행 여부 미확인).
+- 리스트/편집 다이얼로그/휴지통 화면 구현 (`docs/PLANNING_MEMO.md` 3장 기준). 영구삭제 5초 되돌리기 타이머는 클라이언트에서 처리.
 - 구현하면서 30일 자동삭제 실행 방식 + 휴지통 라우팅 방식을 정하고 `docs/PLANNING_MEMO.md` 6장에 기록.
 - 태그 입력 UI(자동완성/재사용)는 Phase 2 — MVP 범위 아님, 착수 안 함.
 - `docs/PLANNING.md` 기준 Blog(`/blog`)·Notes(`/notes`)·Guestbook(`/guestbook`) 라우트 미착수.
