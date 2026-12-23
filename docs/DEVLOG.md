@@ -204,7 +204,7 @@
 
 ---
 
-## 2026-12-23 - `(pending)` feat: 새 메모 작성 다이얼로그 추가
+## 2026-12-23 - `a426bec` feat: 새 메모 작성 다이얼로그 추가
 
 ### 한 일
 - `src/components/ui/dialog.tsx` 추가: 기존 `sheet.tsx`와 같은 Base UI Dialog 기반 공용 모달 (새 패키지 없음).
@@ -216,6 +216,29 @@
 - 편집 다이얼로그의 "되돌리기" 버튼 이름을 "취소"로 변경 (창을 닫는 버튼임이 분명하도록). `docs/PLANNING_MEMO.md` 3장 반영. 영구삭제의 "5초 되돌리기 타이머"는 그대로.
 
 ### 다음에 할 일
+- 카드 더블클릭으로 기존 메모 수정 (`docs/PLANNING_MEMO.md` 3.3). 새 메모 다이얼로그의 폼을 재사용.
+- 카드의 휴지통 이동 버튼, 휴지통 화면 구현 (3.1, 3.5). 영구삭제 5초 되돌리기 타이머는 클라이언트에서 처리.
+- 구현하면서 30일 자동삭제 실행 방식 + 휴지통 라우팅 방식을 정하고 `docs/PLANNING_MEMO.md` 6장에 기록.
+- DB에 남아 있는 확인용 테스트 메모 정리 (휴지통/영구삭제 기능 확인에 쓴 뒤).
+- 태그 입력 UI(자동완성/재사용)는 Phase 2 — MVP 범위 아님, 착수 안 함.
+- `docs/PLANNING.md` 기준 Blog(`/blog`)·Notes(`/notes`)·Guestbook(`/guestbook`) 라우트 미착수.
+- 홈페이지 포트폴리오 콘텐츠(자기소개, 프로젝트 카드 등) 비어있음.
+- 모바일 폭에서 사이드바 Sheet 드로어 열기/닫기 재확인 (이전 세션부터 이월).
+
+---
+
+## 2026-12-23 - `(pending)` docs: 다이어리 디자인 레퍼런스 추가
+
+### 한 일
+- `docs/reference/diary-book-design/` 추가: 종이 공책 느낌의 다이어리 UI 디자인 자료 (`README.md`, `DESIGN.md`, `tokens.css`, `example.html`, 스크린샷 15장). 디자인 참고용이며 코드에는 아직 적용하지 않음.
+- 프로젝트 폴더를 OneDrive 안(`OneDrive/Documents/workspace`)에서 `LocalOnly/dev-projects`로 옮김. 옛 폴더와 비교해 누락된 파일이 없음을 확인함.
+- 검증: 새 위치에서 `tsc --noEmit`, `eslint` 통과, dev 서버의 `/`·`/login`·`/signup` 200 응답과 비로그인 `/admin` 리다이렉트 확인. `next build`는 실행 안 함.
+
+### 기획 변경
+- 없음.
+
+### 다음에 할 일
+- 푸시 후 OneDrive에 남아 있는 옛 프로젝트 폴더 삭제 (사용자가 직접).
 - 카드 더블클릭으로 기존 메모 수정 (`docs/PLANNING_MEMO.md` 3.3). 새 메모 다이얼로그의 폼을 재사용.
 - 카드의 휴지통 이동 버튼, 휴지통 화면 구현 (3.1, 3.5). 영구삭제 5초 되돌리기 타이머는 클라이언트에서 처리.
 - 구현하면서 30일 자동삭제 실행 방식 + 휴지통 라우팅 방식을 정하고 `docs/PLANNING_MEMO.md` 6장에 기록.

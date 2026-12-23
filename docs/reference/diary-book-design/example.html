@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diary Book 디자인 예제</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* 기본 */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--desk); color: var(--ink); font: 13px/1.6 var(--font-diary); -webkit-font-smoothing: antialiased; }
+button, input, textarea { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0; }
+button { cursor: pointer; }
+:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* 책 */
+.desk { height: 100%; padding: 14px 48px 14px 16px; display: grid; place-items: center; }
+.book { position: relative; width: 100%; max-width: 1400px; height: 100%; max-height: 900px; }
+.spread { height: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+.page { position: relative; min-width: 0; min-height: 0; padding: 22px 28px 14px; background: var(--paper); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.page:first-child { border-radius: var(--r-page) 0 0 var(--r-page); box-shadow: var(--shadow-left); }
+.page:last-child { border-radius: 0 var(--r-page) var(--r-page) 0; box-shadow: var(--shadow-right); }
+.page::after { content: ""; position: absolute; inset-block: 0; width: 28px; pointer-events: none; }
+.page:first-child::after { right: 0; background: linear-gradient(to left, rgb(0 0 0 / .07), transparent); }
+.page:last-child::after { left: 0; background: linear-gradient(to right, rgb(0 0 0 / .07), transparent); }
+.page-head { display: flex; align-items: baseline; gap: 12px; height: 40px; border-bottom: 1px solid var(--ink); }
+.page-head h1 { margin: 0; font-size: 28px; line-height: 1; letter-spacing: -.01em; }
+.sub { font-weight: 300; letter-spacing: .06em; color: var(--soft); }
+.nav { margin-left: auto; display: flex; gap: 12px; }
+.nav button, .label, .page-foot { font-size: 10.5px; text-transform: uppercase; }
+.nav button, .label { letter-spacing: .16em; }
+.nav button + button { border-left: var(--hair) solid var(--ink); padding-left: 12px; }
+.page-foot { display: flex; justify-content: space-between; padding-top: 8px; letter-spacing: .14em; color: var(--soft); font-variant-numeric: tabular-nums; }
+
+/* 색인 탭 */
+.tabs { position: absolute; left: 100%; top: 10px; bottom: 28px; display: flex; flex-direction: column; gap: 4px; }
+.tabs button { width: 28px; height: 78px; writing-mode: vertical-rl; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--soft); background: var(--paper); border: var(--hair) solid var(--faint); border-left: 0; border-radius: 0 var(--r-tab) var(--r-tab) 0; }
+.tabs button[aria-current="page"], .tabs .to-today { background: var(--ink); color: var(--paper); }
+.tabs .to-today { height: 26px; margin-bottom: 10px; }
+
+/* 칸 */
+.col { display: flex; flex-direction: column; min-height: 0; }
+.field { flex: var(--grow, 1) 1 0; min-height: 0; display: flex; flex-direction: column; gap: 2px; padding: 8px 0 4px; border-bottom: var(--hair) solid var(--faint); }
+.field.strong { border-bottom: 1px solid var(--ink); }
+.label { color: var(--soft); }
+.dirty .label::after { content: ""; display: inline-block; width: 5px; height: 5px; margin-left: 6px; border-radius: 50%; background: var(--ink); vertical-align: middle; }
+.field textarea { flex: 1; width: 100%; min-height: 0; resize: none; }
+.field textarea:focus { outline: none; background: color-mix(in srgb, var(--ink) 4%, var(--paper)); }
+.field:focus-within .label { color: var(--ink); font-weight: 600; }
+::placeholder { color: var(--faint); opacity: 1; }
+.two { flex: 1.4 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; border-bottom: 1px solid var(--ink); }
+.two .field { border-bottom: 0; }
+
+/* 체크리스트 */
+.checks { list-style: none; margin: 0; padding: 0; overflow: auto; }
+.checks li { min-height: 27px; border-bottom: var(--hair) solid var(--faint); }
+.checks label { display: flex; align-items: center; gap: 10px; min-height: 27px; }
+.checks input { appearance: none; flex: none; display: grid; place-items: center; width: 13px; height: 13px; margin: 0; border: 1px solid var(--ink); }
+.checks input:checked { background: var(--ink); }
+.checks input:checked::after { content: ""; width: 7px; height: 4px; border: solid var(--paper); border-width: 0 0 1.5px 1.5px; transform: translateY(-1px) rotate(-45deg); }
+.checks input:checked + span { color: var(--soft); text-decoration: line-through; }
+
+/* 달력 */
+.cal { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); padding-top: 12px; }
+.dow, .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+.dow { padding-bottom: 6px; text-align: center; font-size: 10px; font-weight: 500; letter-spacing: .16em; }
+.grid { grid-auto-rows: minmax(0, 1fr); border: solid var(--ink); border-width: var(--hair) 0 0 var(--hair); }
+.cell { display: flex; flex-direction: column; min-width: 0; padding: 5px 6px; overflow: hidden; text-align: left; font-size: 11.5px; line-height: 1.4; border: solid var(--ink); border-width: 0 var(--hair) var(--hair) 0; }
+button.cell:hover { background: var(--wash); }
+button.cell:focus-visible { outline-offset: -3px; }
+.cell b { font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.cell.today { background: var(--today); }
+.cell.today b { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.cell.out { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--wash) 6px 7px); }
+
+/* 버튼, 칩, 막대 */
+.primary { padding: 7px 18px; font-size: 12.5px; color: var(--paper); background: var(--ink); }
+.ghost { font-size: 12.5px; border-bottom: 1px solid var(--ink); }
+.chips { display: flex; gap: 4px; }
+.chips button { padding: 3px 9px; font-size: 12px; color: var(--soft); border: var(--hair) solid var(--faint); }
+.chips button[aria-pressed="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.savebar { position: fixed; z-index: 5; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 8px 10px 8px 16px; white-space: nowrap; background: var(--paper); border: 1px solid var(--ink); box-shadow: var(--shadow-bar); }
+
+.phone { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .turn .page { animation: turn .28s ease-out; }
+  @keyframes turn { from { opacity: .25; transform: translateX(18px); } }
+}
+
+/* 폰: 종이 한 장, 7일 달력, 아래쪽 탭 */
+@media (max-width: 639px), (orientation: portrait) {
+  .desktop { display: none; }
+  .phone { display: block; }
+  .desk { padding: calc(12px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom)); }
+  .book { max-width: 760px; max-height: none; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .phone .page { height: 100%; padding: 18px 18px 10px; border-radius: var(--r-page); box-shadow: var(--shadow-right); }
+  .phone .page::after { display: none; }
+  .page-head h1 { font-size: 22px; }
+  .nav { gap: 0; }
+  .nav button { min-width: 40px; min-height: 36px; }
+  .nav button + button { border-left: 0; padding-left: 0; }
+  .field textarea, .checks label { font-size: 16px; }
+  .checks label { min-height: 40px; }
+  .chips { padding-top: 10px; }
+  .chips button { min-height: 36px; padding-inline: 14px; }
+  .tabs { position: static; flex-direction: row; justify-content: center; gap: 3px; }
+  .tabs button { flex: 0 1 84px; width: auto; height: 44px; writing-mode: horizontal-tb; border: var(--hair) solid var(--faint); border-top: 0; border-radius: 0 0 var(--r-tab) var(--r-tab); }
+  .tabs .to-today { flex-basis: 44px; height: 44px; margin: 0; }
+  .cal { grid-template-rows: auto auto minmax(0, 1fr); padding-top: 0; }
+  .dow { padding-top: 12px; letter-spacing: .08em; }
+  .cell { padding: 4px; font-size: 10px; }
+  .cell span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; word-break: break-all; }
+  .savebar { bottom: calc(64px + env(safe-area-inset-bottom)); }
+}
+</style>
+</head>
+<body>
+<main class="desk">
+  <div class="book">
+    <div class="spread desktop" id="desktop"></div>
+    <div class="phone" id="phone"></div>
+    <nav class="tabs" aria-label="화면 선택">
+      <button class="to-today" data-view="day" aria-label="오늘로 이동"></button>
+      <button data-view="day">Day</button>
+      <button data-view="month">Month</button>
+    </nav>
+  </div>
+</main>
+<div class="savebar" id="savebar" hidden>
+  <span>저장하지 않은 변경</span>
+  <button class="ghost" id="undo">되돌리기</button>
+  <button class="primary" id="save">저장</button>
+</div>
+
+<script>
+// 모양을 보여 주기 위한 가짜 데이터와 최소 동작. 실제 앱의 상태 관리로 바꿔서 구현한다.
+const DOW = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+const MEALS = ["토스트, 김치찌개", "비빔밥", "칼국수, 연어덮밥", "만둣국"];
+const PLACES = ["도서관", "카페", "공원", "서점"];
+const TODAY = 23, LEAD = 1, DAYS = 31; // 2026년 12월은 화요일에 시작
+let view = "day", kind = "식단";
+
+const page = (head, body, foot) => `<section class="page"><header class="page-head">${head}</header>${body}<footer class="page-foot">${foot}</footer></section>`;
+const nav = `<div class="nav"><button aria-label="이전">◂</button><button aria-label="다음">▸</button></div>`;
+const navWide = `<div class="nav"><button>◂ Prev</button><button>Next ▸</button></div>`;
+const field = (label, text = "", grow = 1, strong = false) => `<label class="field${strong ? " strong" : ""}" style="--grow:${grow}"><span class="label">${label}</span><textarea placeholder="—">${text}</textarea></label>`;
+const todo = `<div class="field"><span class="label">To do</span><ul class="checks"><li><label><input type="checkbox" checked><span>장보기</span></label></li><li><label><input type="checkbox"><span>책 20쪽 읽기</span></label></li></ul></div>`;
+const body = "아침엔 토스트와 커피를 먹었다. 오후에 도서관에 들렀다가 저녁으로 파스타를 먹었다.";
+
+function cell(day) {
+  if (day < 1 || day > DAYS) return `<div class="cell out"></div>`;
+  const text = day > TODAY ? "" : (kind === "식단" ? MEALS : PLACES)[day % 4];
+  return `<button class="cell${day === TODAY ? " today" : ""}" data-view="day" aria-label="12월 ${day}일"><b>${day}</b><span>${text}</span></button>`;
+}
+function calendar(from, to, extra = "") {
+  let cells = "";
+  for (let week = 0; week < 5; week++) for (let i = from; i < to; i++) cells += cell(week * 7 + i - LEAD + 1);
+  return `<div class="cal" style="--cols:${to - from}">${extra}<div class="dow">${DOW.slice(from, to).map(d => `<span>${d}</span>`).join("")}</div><div class="grid">${cells}</div></div>`;
+}
+const chips = () => `<div class="chips">${["식단", "장소"].map(k => `<button data-kind="${k}" aria-pressed="${k === kind}">${k}</button>`).join("")}</div>`;
+
+const screens = {
+  day: () => ({
+    desktop: page(`<h1>12.23</h1><span class="sub">WED · 2026</span>`, `<div class="col">${field("Morning note", "맑음. 산책하기 좋은 날", 1, true)}${field("Joy", "새로 산 원두가 맛있었다")}${field("Reset")}${field("Tomorrow", "빨래, 원고 정리", 1, true)}</div>`, `<span>2026.12.23</span>`)
+      + page(navWide, `<div class="col"><div class="two">${todo}${field("Log", "아침 토스트와 커피\n점심 김치찌개\n도서관")}</div>${field("Body", body, 2, true)}</div>`, `<span></span><span>2026</span>`),
+    phone: page(`<h1>12.23</h1><span class="sub">WED · 2026</span>${nav}`, `<div class="col">${field("Body", body, 2.4, true)}${todo}</div>`, `<span>2026.12.23</span>`),
+  }),
+  month: () => ({
+    desktop: page(`<h1>December</h1><span class="sub">2026</span>`, calendar(0, 4), `<span>12 / 2026</span>`)
+      + page(chips() + navWide, calendar(4, 7), `<span></span><span>12 / 2026</span>`),
+    phone: page(`<h1>December</h1><span class="sub">2026</span>${nav}`, calendar(0, 7, chips()), `<span>12 / 2026</span>`),
+  }),
+};
+
+const $ = id => document.getElementById(id);
+function render(turn) {
+  const s = screens[view]();
+  for (const id of ["desktop", "phone"]) {
+    $(id).innerHTML = s[id];
+    $(id).classList.remove("turn");
+    if (turn) { void $(id).offsetWidth; $(id).classList.add("turn"); }
+  }
+  for (const b of document.querySelectorAll(".tabs button:not(.to-today)")) {
+    if (b.dataset.view === view) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  }
+  $("savebar").hidden = true;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.view) { view = b.dataset.view; render(true); }
+  if (b.dataset.kind) { kind = b.dataset.kind; render(false); }
+});
+document.addEventListener("input", e => { e.target.closest(".field")?.classList.add("dirty"); $("savebar").hidden = false; });
+$("undo").onclick = () => render(false);
+$("save").onclick = () => { document.querySelectorAll(".dirty").forEach(x => x.classList.remove("dirty")); $("savebar").hidden = true; };
+render(false);
+</script>
+</body>
+</html>
