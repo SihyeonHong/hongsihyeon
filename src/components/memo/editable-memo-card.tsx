@@ -12,10 +12,14 @@ import { moveMemoToTrash, updateMemo } from "@/lib/actions/memo";
 export function EditableMemoCard({
   id,
   content,
+  tags,
+  knownTags,
   children,
 }: {
   id: string;
   content: string;
+  tags: string[];
+  knownTags: string[];
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -78,7 +82,11 @@ export function EditableMemoCard({
         open={open}
         onOpenChange={setOpen}
         initialContent={content}
-        onSave={(nextContent) => updateMemo(id, nextContent)}
+        initialTags={tags}
+        knownTags={knownTags}
+        onSave={(nextContent, nextTags) =>
+          updateMemo(id, nextContent, nextTags)
+        }
       />
     </>
   );

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DialogTrigger } from "@/components/ui/dialog";
 import { createMemo } from "@/lib/actions/memo";
 
-export function NewMemoDialog() {
+export function NewMemoDialog({ knownTags }: { knownTags: string[] }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -19,6 +19,7 @@ export function NewMemoDialog() {
           새 메모
         </DialogTrigger>
       }
+      knownTags={knownTags}
       onSave={createMemo}
     />
   );

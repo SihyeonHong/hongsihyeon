@@ -1,11 +1,13 @@
 "use client";
 
 import {
+  useId,
   useState,
   useTransition,
   type FormEvent,
   type ReactNode,
 } from "react";
+import { TagInput } from "@/components/memo/tag-input";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,12 +15,16 @@ import {
   DialogContent,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { MemoActionState } from "@/lib/actions/memo";
+import { addTag } from "@/lib/memo-tags";
 
 type MemoFormProps = {
   initialContent?: string;
-  onSave: (content: string) => Promise<MemoActionState>;
+  initialTags?: string[];
+  knownTags: string[];
+  onSave: (content: string, tags: string[]) => Promise<MemoActionState>;
 };
 
 export function MemoDialog({
@@ -26,8 +32,7 @@ export function MemoDialog({
   open,
   onOpenChange,
   trigger,
-  initialContent,
-  onSave,
+  ...formProps
 }: MemoFormProps & {
   title: string;
   open: boolean;
@@ -50,10 +55,9 @@ export function MemoDialog({
       {trigger}
       <DialogContent>
         <DialogTitle>{title}</DialogTitle>
-        {/* 닫히면 언마운트되므로 다시 열 때 항상 initialContent로 시작한다. */}
+        {/* 닫히면 언마운트되므로 다시 열 때 항상 처음 값으로 시작한다. */}
         <MemoForm
-          initialContent={initialContent}
-          onSave={onSave}
+          {...formProps}
           onSaved={() => onOpenChange(false)}
         />
       </DialogContent>
@@ -63,10 +67,15 @@ export function MemoDialog({
 
 function MemoForm({
   initialContent = "",
+  initialTags = [],
+  knownTags,
   onSave,
   onSaved,
 }: MemoFormProps & { onSaved: () => void }) {
+  const tagInputId = useId();
   const [content, setContent] = useState(initialContent);
+  const [tags, setTags] = useState(initialTags);
+  const [tagDraft, setTagDraft] = useState("");
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
   const canSave = content.trim().length > 0 && !pending;
@@ -75,11 +84,14 @@ function MemoForm({
     event.preventDefault();
     if (!canSave) return;
 
+    // 태그 칸에 쓰다 만 글자가 남아 있으면 태그로 추가해서 저장한다.
+    const finalTags = addTag(tags, tagDraft, knownTags);
+
     setError(undefined);
     startTransition(async () => {
       // 요청 자체가 실패해도 작성 중인 본문을 잃지 않도록 다이얼로그 안에서 처리한다.
       try {
-        const result = await onSave(content);
+        const result = await onSave(content, finalTags);
         if (result?.error) setError(result.error);
         else onSaved();
       } catch {
@@ -98,6 +110,18 @@ function MemoForm({
         onChange={(event) => setContent(event.target.value)}
         readOnly={pending}
       />
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={tagInputId}>태그</Label>
+        <TagInput
+          id={tagInputId}
+          tags={tags}
+          onTagsChange={setTags}
+          draft={tagDraft}
+          onDraftChange={setTagDraft}
+          knownTags={knownTags}
+          readOnly={pending}
+        />
+      </div>
       {error && (
         <p role="alert" className="text-sm text-destructive">
           {error}
