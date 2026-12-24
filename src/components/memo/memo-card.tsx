@@ -1,4 +1,4 @@
-import { EditableMemoContent } from "@/components/memo/editable-memo-content";
+import { EditableMemoCard } from "@/components/memo/editable-memo-card";
 import { Badge } from "@/components/ui/badge";
 import type { memos } from "@/db/schema";
 
@@ -11,33 +11,36 @@ const dateFormatter = new Intl.DateTimeFormat("ko-KR", {
 
 export function MemoCard({ memo }: { memo: typeof memos.$inferSelect }) {
   return (
-    <article className="flex flex-col gap-3 rounded-sm bg-muted p-4">
-      <EditableMemoContent id={memo.id} content={memo.content} />
+    <EditableMemoCard id={memo.id} content={memo.content}>
+      {/* 글자 위에서만 텍스트 커서가 보이도록 인라인 요소에 지정한다. */}
+      <p className="text-sm break-words whitespace-pre-wrap">
+        <span className="cursor-text">{memo.content}</span>
+      </p>
 
       {memo.tags.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
           {memo.tags.map((tag) => (
             <li key={tag} className="flex">
-              <Badge>{tag}</Badge>
+              <Badge className="cursor-text">{tag}</Badge>
             </li>
           ))}
         </ul>
       )}
 
       <div className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
-        <span>
+        <span className="cursor-text">
           생성{" "}
           <time dateTime={memo.createdAt.toISOString()}>
             {dateFormatter.format(memo.createdAt)}
           </time>
         </span>
-        <span>
+        <span className="cursor-text">
           수정{" "}
           <time dateTime={memo.updatedAt.toISOString()}>
             {dateFormatter.format(memo.updatedAt)}
           </time>
         </span>
       </div>
-    </article>
+    </EditableMemoCard>
   );
 }

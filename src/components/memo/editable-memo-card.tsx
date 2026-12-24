@@ -1,0 +1,51 @@
+"use client";
+
+import { PencilIcon } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { MemoDialog } from "@/components/memo/memo-dialog";
+import { Button } from "@/components/ui/button";
+import { updateMemo } from "@/lib/actions/memo";
+
+// 수정 버튼을 누르거나 카드를 더블클릭하면 수정 다이얼로그가 열린다 (docs/PLANNING_MEMO.md 3.3).
+export function EditableMemoCard({
+  id,
+  content,
+  children,
+}: {
+  id: string;
+  content: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <article
+        className="flex cursor-default items-start gap-2 rounded-sm bg-muted p-4"
+        onDoubleClick={() => setOpen(true)}
+      >
+        <div className="flex min-w-0 flex-1 flex-col gap-3">{children}</div>
+        {/* ghost의 hover 배경(bg-muted)은 카드 배경과 같아 보이지 않으므로 바꾼다. */}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="메모 수정"
+          title="메모 수정"
+          className="-mt-1 -mr-1 cursor-pointer text-muted-foreground hover:bg-foreground/5"
+          onClick={() => setOpen(true)}
+        >
+          <PencilIcon />
+        </Button>
+      </article>
+      {/* 포털 안의 이벤트도 React 트리로 버블링되므로 article 바깥에 둔다. */}
+      <MemoDialog
+        title="메모 수정"
+        open={open}
+        onOpenChange={setOpen}
+        initialContent={content}
+        onSave={(nextContent) => updateMemo(id, nextContent)}
+      />
+    </>
+  );
+}
