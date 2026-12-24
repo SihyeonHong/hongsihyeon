@@ -1,3 +1,4 @@
+import { EditableMemoContent } from "@/components/memo/editable-memo-content";
 import { Badge } from "@/components/ui/badge";
 import type { memos } from "@/db/schema";
 
@@ -11,7 +12,7 @@ const dateFormatter = new Intl.DateTimeFormat("ko-KR", {
 export function MemoCard({ memo }: { memo: typeof memos.$inferSelect }) {
   return (
     <article className="flex flex-col gap-3 rounded-sm bg-muted p-4">
-      <p className="text-sm break-words whitespace-pre-wrap">{memo.content}</p>
+      <EditableMemoContent id={memo.id} content={memo.content} />
 
       {memo.tags.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
