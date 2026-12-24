@@ -16,7 +16,7 @@ export function MemoCard({
       tags={memo.tags}
       knownTags={knownTags}
     >
-      <MemoBody memo={memo} />
+      <MemoBody memo={memo} linkTags />
     </EditableMemoCard>
   );
 }

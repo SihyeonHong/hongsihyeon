@@ -41,14 +41,14 @@ export function EditableMemoCard({
     <>
       <article
         className="flex cursor-default items-start gap-2 rounded-sm bg-muted p-4"
-        onDoubleClick={() => setOpen(true)}
+        onDoubleClick={(event) => {
+          // 버튼이나 태그 링크를 빠르게 두 번 누른 것은 카드의 더블클릭으로 치지 않는다.
+          if ((event.target as Element).closest("a, button")) return;
+          setOpen(true);
+        }}
       >
         <div className="flex min-w-0 flex-1 flex-col gap-3">{children}</div>
-        {/* 버튼을 빠르게 두 번 눌러도 카드의 더블클릭으로 처리되지 않게 한다. */}
-        <div
-          className="-mt-1 -mr-1 flex gap-1"
-          onDoubleClick={(event) => event.stopPropagation()}
-        >
+        <div className="-mt-1 -mr-1 flex gap-1">
           <Button
             type="button"
             variant="ghost"
