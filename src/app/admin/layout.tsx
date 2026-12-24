@@ -17,5 +17,10 @@ export default async function AdminLayout({
     notFound();
   }
 
-  return children;
+  // globals.css가 이 속성을 보고 페이지 전체(사이드바, 다이얼로그 포함)의 primary 색을 바꾼다.
+  return (
+    <div data-admin className="contents">
+      {children}
+    </div>
+  );
 }

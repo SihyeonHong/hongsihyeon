@@ -83,6 +83,12 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+/* 관리자 페이지(src/app/admin/layout.tsx)가 떠 있는 동안의 색 */
+:root:has([data-admin]) {
+  --primary: #cc0099;
+  --ring: #cc0099;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
