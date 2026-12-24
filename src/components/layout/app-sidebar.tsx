@@ -42,7 +42,7 @@ export async function AppSidebar() {
               </Button>
             )}
             <form action={logout}>
-              <Button type="submit" variant="outline" className="w-full">
+              <Button type="submit" className="w-full">
                 로그아웃
               </Button>
             </form>
