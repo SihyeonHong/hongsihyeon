@@ -390,3 +390,25 @@
 - `docs/PLANNING.md` 기준 Blog(`/blog`)·Notes(`/notes`)·Guestbook(`/guestbook`) 라우트 미착수.
 - 홈페이지 포트폴리오 콘텐츠(자기소개, 프로젝트 카드 등) 비어있음.
 - 모바일 폭에서 사이드바 Sheet 드로어 열기/닫기 재확인 (이전 세션부터 이월).
+
+---
+
+## 2026-12-26 - `(pending)` chore: 메모 미니앱을 myapps로 이식, 이 저장소 쪽 코드 제거
+
+### 한 일
+- 메모 미니앱을 별도 프로젝트(`myapps`, `/memo`)로 옮기기로 하고, 이 저장소의 관련 코드를 삭제: `src/app/admin/miniapps/memo/`(본문+휴지통 라우트), `src/components/memo/`(11개 파일 전체), `src/lib/actions/memo.ts`, `src/lib/memo-queries.ts`, `src/lib/memo-tags.ts`.
+- `src/db/schema.ts`에서 `memos` 테이블 선언 제거 (실제 Neon DB의 `memos` 테이블 자체는 건드리지 않음 — 다음에 `db:push`를 돌리면 drizzle-kit이 테이블 삭제를 제안할 것이니 그때 신중히 확인).
+- `src/app/admin/miniapps/page.tsx`에서 메모로 가는 버튼 제거 (죽은 링크 방지). 미니앱 목록은 당분간 비어있는 상태.
+- 아직 커밋 안 함 (사용자 요청). `node_modules`가 설치되어 있지 않아 이번 세션에서 `tsc`/`eslint`/`next build`로 직접 검증은 못 했고, grep으로 "memo" 참조가 더 안 남아있는 것만 확인함 (`src/components/ui/sidebar.tsx`의 매치는 `React.memo`라 무관).
+- `docs/PLANNING_MEMO.md`는 지우지 않고 그대로 둠 — 이제 없는 기능에 대한 기획 문서라 과거 기록으로만 남는 상태. 정리 여부는 다음에 논의.
+
+### 기획 변경
+- 메모 미니앱은 이 저장소(`/admin/miniapps/memo`)가 아니라 `myapps` 프로젝트(`/memo`)에서 계속 개발. 이 저장소에서는 더 이상 메모 기능을 유지하지 않음.
+
+### 다음에 할 일
+- `npm install` 후 `tsc --noEmit`/`eslint`/`next build`로 이번 삭제가 안전한지 검증 (이번 세션에서 미완료).
+- 커밋 여부 결정 — 확인되면 위 `(pending)` 해시를 실제 커밋 해시로 채워 넣을 것.
+- `docs/PLANNING_MEMO.md` 보관할지 삭제할지 결정.
+- `docs/PLANNING.md` 기준 Blog(`/blog`)·Notes(`/notes`)·Guestbook(`/guestbook`) 라우트 미착수.
+- 홈페이지 포트폴리오 콘텐츠(자기소개, 프로젝트 카드 등) 비어있음.
+- 모바일 폭에서 사이드바 Sheet 드로어 열기/닫기 재확인 (이전 세션부터 이월).

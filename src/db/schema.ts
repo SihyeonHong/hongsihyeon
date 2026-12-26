@@ -26,18 +26,3 @@ export const siteStatus = pgTable("site_status", {
 });
 
 export const SITE_STATUS_SINGLETON_ID = "singleton";
-
-export const memos = pgTable("memos", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
-  content: text("content").notNull(),
-  tags: text("tags").array().notNull().default([]),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  deletedAt: timestamp("deleted_at", { withTimezone: true }),
-});
